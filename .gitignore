@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Checkpoints
+/tmp/*.json
+
+# Generated release notes (don't commit to this repo)
+RELEASE-NOTES-*.md
+
+# macOS
+.DS_Store
+
+# IDE
+.idea/
+*.iml
+.vscode/

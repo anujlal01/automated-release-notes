@@ -1,0 +1,50 @@
+#!/bin/bash
+
+# ── commit-msg hook ───────────────────────────────────────────────────────────
+# Enforces that every commit message references a Jira ticket.
+# Install this in .git/hooks/commit-msg of every repo.
+#
+# Valid commit message examples:
+#   UPS-123: fix login redirect on mobile
+#   feat(auth): add JWT rotation [UPS-456]
+#   UPS-789 - refactor payment service
+#   [UPS-101] update README
+#
+# Invalid:
+#   fixed the bug
+#   WIP
+#   minor changes
+
+COMMIT_MSG_FILE=$1
+COMMIT_MSG=$(cat "$COMMIT_MSG_FILE")
+
+# Jira project key — configurable via env, defaults to UPS
+JIRA_PROJECT="${JIRA_PROJECT_KEY:-UPS}"
+
+# Pattern: PROJECT-NUMBERS anywhere in the message
+JIRA_PATTERN="$JIRA_PROJECT-[0-9]+"
+
+if echo "$COMMIT_MSG" | grep -qiE "$JIRA_PATTERN"; then
+    TICKET=$(echo "$COMMIT_MSG" | grep -oiE "$JIRA_PATTERN" | head -1 | tr '[:lower:]' '[:upper:]')
+    echo "✅ Jira reference found: $TICKET"
+    exit 0
+fi
+
+echo ""
+echo "❌ COMMIT REJECTED: Missing Jira ticket reference"
+echo ""
+echo "Every commit must reference a Jira ticket."
+echo "Project key: $JIRA_PROJECT"
+echo ""
+echo "Valid formats:"
+echo "  $JIRA_PROJECT-123: your commit message"
+echo "  feat(module): description [$JIRA_PROJECT-123]"
+echo "  $JIRA_PROJECT-123 - your commit message"
+echo ""
+echo "Your message was:"
+echo "  $COMMIT_MSG"
+echo ""
+echo "Fix: git commit --amend -m \"$JIRA_PROJECT-XXX: your message\""
+echo ""
+
+exit 1
